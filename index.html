@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Callback Desk</title>
+<meta name="claude:search" content="A voice-controlled callback reminder tool for debt recovery agents. Speak a customer’s number, name and the time they promised to pay, and it saves the follow-up, then rings an alarm with one-tap Call and WhatsApp buttons when it is due. Looks like a simple phone-first task list with a big microphone button, similar to a voice-driven CRM reminder app.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&display=swap">
+<style>
+:root{--bg:#eef1ec;--panel:#fbfcf9;--ink:#15201b;--mute:#5d6b63;--line:#d6ddd3;--go:#1b7a4f;--go-ink:#fff;--due:#c8381f;--warn:#f2c14e;
+color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1713;--panel:#17221c;--ink:#e8efe9;--mute:#9aa9a0;--line:#2a3a31;--go:#35b378;--go-ink:#06140d;--due:#ff7a5c;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1713;--panel:#17221c;--ink:#e8efe9;--mute:#9aa9a0;--line:#2a3a31;--go:#35b378;--go-ink:#06140d;--due:#ff7a5c;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:620px;margin:0 auto;padding:20px 16px 80px}
+h1{font-size:28px;line-height:1.1;margin:0 0 4px;font-weight:800;letter-spacing:-.02em}
+.sub{color:var(--mute);margin:0 0 18px}
+.mic-wrap{display:flex;flex-direction:column;align-items:center;gap:10px;margin:8px 0 18px}
+#mic{width:112px;height:112px;border-radius:50%;border:0;background:var(--go);color:var(--go-ink);font:800 15px inherit;cursor:pointer;display:grid;place-items:center;box-shadow:0 0 0 8px color-mix(in srgb,var(--go) 18%,transparent)}
+#mic svg{width:40px;height:40px}
+#mic.on{background:var(--due);color:#fff;animation:pulse 1.2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 18px color-mix(in srgb,var(--due) 10%,transparent)}}
+@media (prefers-reduced-motion:reduce){#mic.on{animation:none}}
+#hint{text-align:center;color:var(--mute);min-height:44px;max-width:460px;margin:0}
+#hint b{color:var(--ink)}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+button,input,textarea{font:inherit;color:inherit}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:9px 13px;cursor:pointer;font-weight:600;text-decoration:none;display:inline-block}
+.btn.go{background:var(--go);color:var(--go-ink);border-color:var(--go)}
+.btn.sm{padding:6px 10px;font-size:14px}
+.btn:focus-visible,#mic:focus-visible,input:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.draft{border-color:var(--go);border-width:2px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.grid .full{grid-column:1/-1}
+label{display:block;font-size:13px;color:var(--mute);margin-bottom:3px}
+input{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+h2{font-size:16px;margin:22px 0 8px;font-weight:800}
+.item{display:flex;gap:10px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap}
+.item.due{border-left:6px solid var(--due)}
+.nm{font-weight:800;font-size:18px}
+.meta{color:var(--mute);font-size:14px}
+.when{font-weight:600}
+.late{color:var(--due)}
+.empty{color:var(--mute);padding:6px 2px}
+#alarm{position:fixed;inset:0;background:color-mix(in srgb,var(--bg) 92%,#000);z-index:20;display:none;align-items:center;justify-content:center;padding:20px}
+#alarm.show{display:flex}
+#alarm .box{background:var(--panel);border:3px solid var(--due);border-radius:18px;padding:22px;max-width:440px;width:100%}
+#alarm .big{font-size:32px;font-weight:800;line-height:1.1;margin:6px 0}
+#alarm .ph{font-size:22px;font-weight:600;margin-bottom:6px}
+.callnow{display:block;text-align:center;font-size:22px;padding:16px;margin:14px 0 8px}
+.tools{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.ok{color:var(--go)}
+</style>
+</head>
+<body>
+<main>
+  <div class="tools"><h1>Callback Desk</h1><button class="btn sm" id="enable">Turn on alerts</button></div>
+  <p class="sub">Tap the mic, say the customer’s number and when they promised to pay. You’ll get an alarm with a Call button at that time.</p>
+
+  <div class="mic-wrap">
+    <button id="mic" aria-label="Start speaking"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span id="miclabel">Speak</span></button>
+    <p id="hint">Try: <b>“Save 0712 345 678, Mary Wanjiku, she will pay 5000 shillings tomorrow at 5 pm.”</b></p>
+    <button class="btn sm" id="typeit">Type it instead</button>
+  </div>
+
+  <div id="draft"></div>
+  <div id="list"></div>
+</main>
+
+<div id="alarm" role="alertdialog" aria-live="assertive"><div class="box" id="alarmbox"></div></div>
+
+<script>
+const K="callback-desk.v1";
+let items=[];try{items=JSON.parse(localStorage.getItem(K)||"[]")}catch(e){}
+const store=()=>{try{localStorage.setItem(K,JSON.stringify(items))}catch(e){}};
+const $=id=>document.getElementById(id);
+const W={zero:0,oh:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,half:1,a:1,an:1};
+const DW="zero|oh|one|two|three|four|five|six|seven|eight|nine";
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+/* ---------- parsing the spoken sentence ---------- */
+function digitsFromWords(t){
+  return t.replace(new RegExp("\\b(?:"+DW+")(?:[\\s,.-]+(?:"+DW+")){5,}\\b","gi"),m=>m.split(/[\s,.-]+/).map(w=>W[w.toLowerCase()]).join(""));
+}
+function parseSpeech(raw){
+  let s=digitsFromWords(raw), phone="", amount="", name="";
+  const re=/\+?\d[\d\s\-]{7,}\d/g; let m;
+  while((m=re.exec(s))){const d=m[0].replace(/\D/g,"");if(d.length>=9&&d.length<=13){phone=m[0].replace(/[\s-]/g,"");s=s.replace(m[0]," ");break}}
+  m=s.match(/(?:kes|ksh|sh|shillings?)\.?\s*([\d,]+)/i)||s.match(/([\d,]{3,})\s*(?:kes|ksh|shillings?|bob)\b/i)||s.match(/\b(?:pay|paying|balance of|amount of)\s+(?:of\s+)?([\d,]{3,})/i);
+  if(m){amount=m[1].replace(/,/g,"");s=s.replace(m[0]," ")}
+  const STOP=new Set("at on in tomorrow today call will to the for pay paying promised promises he she they phone number please save add new remind me customer client name is named called this that and by before after later next evening morning afternoon night noon".split(" "));
+  m=s.match(/(?:name is|named|customer|client|called|mr\.?|mrs\.?|ms\.?)\s+([a-z']+(?:\s+[a-z']+)?)/i);
+  let cand=m?m[1].split(/\s+/):s.replace(/^\s*(please\s+)?(save|add|new|remember|record)\s+(this\s+)?(number|customer|client|contact)?\s*/i,"").trim().split(/\s+/);
+  const nm=[];for(const w of cand){if(/^[a-z']+$/i.test(w)&&!STOP.has(w.toLowerCase())&&nm.length<3)nm.push(w[0].toUpperCase()+w.slice(1).toLowerCase());else break}
+  name=nm.join(" ");
+  return {name,phone,amount,at:parseWhen(s),note:raw.trim()};
+}
+function parseWhen(t,now=new Date()){
+  t=t.toLowerCase();let d=new Date(now),day=false,m;
+  if(m=t.match(/\bin (\d+|an?|one|two|three|four|five|half an?) ?(minutes?|mins?|hours?|hrs?)/)){
+    const n=/^\d/.test(m[1])?+m[1]:(m[1].startsWith("half")?.5:W[m[1]]||1);
+    return new Date(now.getTime()+n*(/^h/.test(m[2])?60:1)*60000);}
+  const days=["sunday","monday","tuesday","wednesday","thursday","friday","saturday"];
+  if(/tomorrow/.test(t)){d.setDate(d.getDate()+1);day=true}
+  else if(/next week/.test(t)){d.setDate(d.getDate()+7);day=true}
+  else if((m=days.findIndex(x=>t.includes(x)))>=0){d.setDate(d.getDate()+((m-d.getDay()+7)%7||7));day=true}
+  else if(m=t.match(/\b(\d{1,2})(?:st|nd|rd|th)\b/)){d.setDate(+m[1]);if(d<new Date(now.toDateString()))d.setMonth(d.getMonth()+1);day=true}
+  else if(/today/.test(t))day=true;
+  let h=null,mi=0;
+  if(m=t.match(/\b(\d{1,2})(?:[:.](\d{2}))?\s*(a\.?m\.?|p\.?m\.?)/)){h=+m[1]%12+(m[3][0]=="p"?12:0);mi=+(m[2]||0)}
+  else if(m=t.match(/\b(\d{1,2}):(\d{2})\b/)){h=+m[1];mi=+m[2]}
+  else if(m=t.match(/\bat (\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\b(?!\s?(?:st|nd|rd|th))/)){h=isNaN(m[1])?W[m[1]]:+m[1];if(h<=7)h+=12}
+  if(h!==null&&h<12&&/evening|afternoon|night/.test(t))h+=12;
+  if(h===null){
+    if(/noon|midday/.test(t))h=12;else if(/lunch/.test(t))h=13;else if(/afternoon/.test(t))h=15;
+    else if(/end of (the )?day|close of business|eod/.test(t))h=17;else if(/evening/.test(t))h=18;
+    else if(/night/.test(t))h=20;else if(/morning/.test(t))h=9;else if(day)h=9;else return null;}
+  d.setHours(h,mi,0,0);
+  if(!day&&d<=now)d.setDate(d.getDate()+1);
+  return d;
+}
+
+/* ---------- helpers ---------- */
+const intl=p=>{let d=String(p).replace(/[^\d+]/g,"");if(d[0]=="+")return d;if(d.startsWith("0"))return "+254"+d.slice(1);if(d.startsWith("254"))return "+"+d;return "+254"+d};
+const toLocalInput=ms=>{const d=new Date(ms-new Date(ms).getTimezoneOffset()*60000);return d.toISOString().slice(0,16)};
+function fmt(ms){const d=new Date(ms),n=new Date(),t=d.toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});
+  const diff=Math.round((new Date(d.toDateString())-new Date(n.toDateString()))/864e5);
+  return (diff==0?"Today":diff==1?"Tomorrow":diff==-1?"Yesterday":d.toLocaleDateString([],{weekday:"short",day:"numeric",month:"short"}))+", "+t}
+const money=a=>a?"KES "+Number(a).toLocaleString():"";
+const waLink=i=>"https://wa.me/"+intl(i.phone).replace("+","")+"?text="+encodeURIComponent("Hello "+(i.name||"")+", this is a friendly reminder about your payment"+(i.amount?" of "+money(i.amount):"")+". Kindly let me know when you will send it. Thank you.");
+
+/* ---------- draft card ---------- */
+let draft=null;
+function showDraft(d,flag){
+  draft=d;
+  const at=d.at?toLocalInput(+d.at):toLocalInput(Date.now()+3600e3);
+  $("draft").innerHTML=`<div class="card draft"><b>Check and save</b>${flag||""}
+  <div class="grid">
+   <div><label for="dn">Customer name</label><input id="dn" value="${esc(d.name)}"></div>
+   <div><label for="dp">Phone number</label><input id="dp" inputmode="tel" value="${esc(d.phone)}"></div>
+   <div><label for="da">Amount promised (KES)</label><input id="da" inputmode="numeric" value="${esc(d.amount)}"></div>
+   <div><label for="dt">Call back at</label><input id="dt" type="datetime-local" value="${at}"></div>
+   <div class="full"><label for="dno">Note</label><input id="dno" value="${esc(d.note)}"></div>
+  </div>
+  <div class="row"><button class="btn go" id="dsave">Save reminder</button><button class="btn" id="dcancel">Discard</button></div></div>`;
+  $("dsave").onclick=saveDraft;$("dcancel").onclick=()=>{$("draft").innerHTML="";draft=null};
+  $("draft").scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+function saveDraft(){
+  const phone=$("dp").value.trim(),at=new Date($("dt").value).getTime();
+  if(phone.replace(/\D/g,"").length<9){$("dp").focus();$("dp").style.borderColor="var(--due)";return}
+  if(!at){$("dt").focus();return}
+  items.push({id:Date.now()+"",name:$("dn").value.trim(),phone,amount:$("da").value.replace(/\D/g,""),note:$("dno").value.trim(),at,status:"pending",alerted:at<=Date.now()});
+  store();$("draft").innerHTML="";draft=null;hint("Saved. I’ll alert you at <b>"+fmt(at)+"</b>. Keep this page open.");render();
+}
+
+/* ---------- list ---------- */
+function card(i,late){
+  const link=intl(i.phone);
+  return `<div class="card item ${late?"due":""}" data-id="${i.id}"><div>
+   <div class="nm">${esc(i.name||"Unnamed customer")}</div>
+   <div class="meta">${esc(i.phone)}${i.amount?" · "+money(i.amount):""}</div>
+   <div class="when ${late?"late":""}">${i.status=="paid"?"Paid":fmt(i.at)}${late?" (overdue)":""}</div>
+   ${i.note?`<div class="meta">${esc(i.note.slice(0,110))}</div>`:""}</div>
+   <div class="row">${i.status=="paid"?`<button class="btn sm" data-a="del">Remove</button>`:
+   `<a class="btn go sm" href="tel:${link}">Call</a><a class="btn sm" target="_blank" rel="noopener" href="${waLink(i)}">WhatsApp</a>
+   <button class="btn sm" data-a="paid">Paid</button><button class="btn sm" data-a="snooze">+1 hr</button><button class="btn sm" data-a="del">Delete</button>`}</div></div>`;
+}
+function render(){
+  const now=Date.now(),p=items.filter(i=>i.status=="pending").sort((a,b)=>a.at-b.at);
+  const late=p.filter(i=>i.at<=now),soon=p.filter(i=>i.at>now),paid=items.filter(i=>i.status=="paid");
+  const sec=(t,a,f)=>a.length?`<h2>${t} (${a.length})</h2>`+a.map(f).join(""):"";
+  $("list").innerHTML=(items.length?"":`<p class="empty">No follow-ups yet. Tap the mic to add your first customer.</p>`)+
+    sec("Call now",late,i=>card(i,true))+sec("Coming up",soon,i=>card(i,false))+sec("Paid",paid,i=>card(i,false));
+}
+$("list").onclick=e=>{const b=e.target.closest("[data-a]");if(!b)return;const id=b.closest("[data-id]").dataset.id,it=items.find(x=>x.id==id);
+  act(it,b.dataset.a)};
+function act(it,a){
+  if(a=="paid")it.status="paid";
+  if(a=="snooze"){it.at=Date.now()+3600e3;it.alerted=false}
+  if(a=="snooze15"){it.at=Date.now()+900e3;it.alerted=false}
+  if(a=="del")items=items.filter(x=>x!==it);
+  store();render();
+}
+
+/* ---------- alarm ---------- */
+let ringing=null,beepT=null,actx=null;
+function beep(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();
+  o.frequency.value=880;g.gain.value=.25;o.connect(g);g.connect(actx.destination);o.start();o.stop(actx.currentTime+.25);
+  setTimeout(()=>{try{const o2=actx.createOscillator();o2.frequency.value=1175;o2.connect(g);o2.start();o2.stop(actx.currentTime+.25)}catch(e){}},300)}catch(e){}}
+function ring(it){
+  ringing=it;it.alerted=true;store();
+  $("alarmbox").innerHTML=`<div class="meta">Time to call</div><div class="big">${esc(it.name||"Customer")}</div>
+   <div class="ph">${esc(it.phone)}</div>${it.amount?`<div class="meta">Promised ${money(it.amount)}</div>`:""}
+   ${it.note?`<div class="meta">${esc(it.note.slice(0,140))}</div>`:""}
+   <a class="btn go callnow" id="acall" href="tel:${intl(it.phone)}">Call ${esc(it.name||"now")}</a>
+   <div class="row"><a class="btn sm" target="_blank" rel="noopener" href="${waLink(it)}">WhatsApp</a>
+   <button class="btn sm" id="a15">Snooze 15 min</button><button class="btn sm" id="apaid">Paid</button><button class="btn sm" id="aclose">Dismiss</button></div>`;
+  $("alarm").classList.add("show");
+  const stop=()=>{clearInterval(beepT);$("alarm").classList.remove("show");ringing=null;document.title="Callback Desk";render()};
+  $("acall").onclick=stop;$("aclose").onclick=stop;$("a15").onclick=()=>{act(it,"snooze15");stop()};$("apaid").onclick=()=>{act(it,"paid");stop()};
+  beep();beepT=setInterval(beep,2500);try{navigator.vibrate&&navigator.vibrate([400,200,400])}catch(e){}
+  document.title="CALL "+(it.name||it.phone);
+  try{if("Notification"in window&&Notification.permission=="granted")new Notification("Call "+(it.name||it.phone),{body:(it.amount?money(it.amount)+" · ":"")+it.phone,requireInteraction:true})}catch(e){}
+  render();
+}
+function tick(){const now=Date.now();if(!ringing){const d=items.filter(i=>i.status=="pending"&&!i.alerted&&i.at<=now).sort((a,b)=>a.at-b.at)[0];if(d)ring(d)}}
+setInterval(tick,10000);setInterval(render,60000);document.addEventListener("visibilitychange",tick);
+
+$("enable").onclick=async()=>{
+  beep();let msg=[];
+  try{if("Notification"in window){const r=await Notification.requestPermission();msg.push(r=="granted"?"notifications on":"notifications blocked")}}catch(e){}
+  try{if(navigator.wakeLock){await navigator.wakeLock.request("screen");msg.push("screen stays awake")}}catch(e){}
+  hint("Alerts ready: sound on"+(msg.length?", "+msg.join(", "):"")+". Keep this page open.");
+};
+
+/* ---------- voice ---------- */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null,listening=false,finalText="";
+function hint(h){$("hint").innerHTML=h}
+function setMic(on){listening=on;$("mic").classList.toggle("on",on);$("miclabel").textContent=on?"Stop":"Speak"}
+$("mic").onclick=()=>{
+  if(!SR){hint("Voice input isn’t supported in this browser. Use Chrome or Edge, or tap <b>Type it instead</b>.");return}
+  if(listening){rec&&rec.stop();return}
+  beep();finalText="";rec=new SR();rec.lang="en-KE";rec.interimResults=true;rec.continuous=true;
+  rec.onstart=()=>{setMic(true);hint("Listening… say the number, name, amount and time.")};
+  rec.onresult=e=>{let f="",t="";for(let i=0;i<e.results.length;i++){(e.results[i].isFinal?(f+=e.results[i][0].transcript+" "):(t+=e.results[i][0].transcript))}
+    finalText=f;hint("<b>“"+esc((f+t).trim())+"”</b>")};
+  rec.onerror=e=>{setMic(false);hint(e.error=="not-allowed"||e.error=="service-not-allowed"?"Microphone is blocked. Allow it in the browser’s site settings, or open this page in its own tab.":e.error=="no-speech"?"I didn’t hear anything. Tap the mic and try again.":"Voice error: "+esc(e.error)+". You can tap <b>Type it instead</b>.")};
+  rec.onend=()=>{setMic(false);const txt=finalText.trim()||($("hint").textContent.replace(/[“”]/g,"").trim());
+    if(!finalText.trim())return;const p=parseSpeech(finalText);
+    const miss=[!p.phone&&"phone number",!p.at&&"time"].filter(Boolean);
+    hint("Heard: <b>“"+esc(finalText.trim())+"”</b>");
+    showDraft(p,miss.length?`<div class="meta late">I couldn’t find the ${miss.join(" and ")}. Please fill it in.</div>`:"")};
+  try{rec.start()}catch(e){}
+};
+$("typeit").onclick=()=>showDraft({name:"",phone:"",amount:"",at:null,note:""});
+
+render();tick();
+</script>
+</body>
+</html>
