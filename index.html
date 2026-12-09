@@ -5,6 +5,11 @@
 <title>Callback Desk</title>
 <meta name="claude:search" content="A voice-controlled callback reminder tool for debt recovery agents. Speak a customer’s number, name and the time they promised to pay, and it saves the follow-up, then rings an alarm with one-tap Call and WhatsApp buttons when it is due. Looks like a simple phone-first task list with a big microphone button, similar to a voice-driven CRM reminder app.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#137653">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Callback Desk">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./callback-icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&display=swap">
 <style>
@@ -365,6 +370,12 @@ async function syncReminders(){
 }
 async function registerPushToken({askPermission=false}={}){
   if(!currentUser)throw new Error("Sign in before enabling background alerts.");
+  const isAppleMobile=/iPhone|iPad|iPod/i.test(navigator.userAgent)||
+    (navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  const isStandalone=navigator.standalone===true||window.matchMedia("(display-mode: standalone)").matches;
+  if(isAppleMobile&&!isStandalone){
+    throw new Error("On iPhone or iPad, add this site to your Home Screen, open it there, and enable background alerts again.");
+  }
   if(!messaging||!navigator.serviceWorker)throw new Error("This browser does not support background notifications.");
   if(!config.vapidKey)throw new Error("Add the Web Push certificate key to config.js before enabling background alerts.");
   if(!("Notification"in window))throw new Error("This browser does not support notifications.");
