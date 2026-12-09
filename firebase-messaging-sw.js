@@ -6,6 +6,11 @@ self.addEventListener("push",event=>{
   const options={
     body:notification.body||"It’s time to call your customer.",
     tag:payload.data?.reminderId||"callback-reminder",
+    renotify:true,
+    requireInteraction:true,
+    vibrate:[400,200,400,200,800],
+    icon:new URL("./callback-icon-192.png",self.registration.scope).href,
+    badge:new URL("./callback-icon-192.png",self.registration.scope).href,
     data:{url:self.registration.scope}
   };
   event.waitUntil(self.registration.showNotification(title,options));

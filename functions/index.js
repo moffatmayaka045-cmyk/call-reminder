@@ -59,6 +59,7 @@ exports.sendDueReminders = onSchedule(
               title: `Callback reminder: ${data.name || "Customer"}`,
               body: "It’s time to call your customer.",
             },
+            webpush: {headers: {Urgency: "high"}},
             data: {
               reminderId: reminder.id,
               userId: owner.id,
