@@ -8,57 +8,156 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&display=swap">
 <style>
-:root{--bg:#eef1ec;--panel:#fbfcf9;--ink:#15201b;--mute:#5d6b63;--line:#d6ddd3;--go:#1b7a4f;--go-ink:#fff;--due:#c8381f;--warn:#f2c14e;
-color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1713;--panel:#17221c;--ink:#e8efe9;--mute:#9aa9a0;--line:#2a3a31;--go:#35b378;--go-ink:#06140d;--due:#ff7a5c;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#0f1713;--panel:#17221c;--ink:#e8efe9;--mute:#9aa9a0;--line:#2a3a31;--go:#35b378;--go-ink:#06140d;--due:#ff7a5c;color-scheme:dark}
+:root{
+  --bg:#f4f7f5;--panel:#fff;--ink:#172a22;--mute:#718078;--line:#e1e9e4;
+  --go:#137653;--go-ink:#fff;--due:#c74735;--warn:#edb83f;
+  --shadow:0 14px 38px rgba(27,56,41,.07);--radius:18px;
+  color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#111a16;--panel:#19251f;--ink:#edf4ef;--mute:#a5b3aa;--line:#2b3a31;
+    --go:#3bb783;--go-ink:#082116;--due:#ff806b;--warn:#f5c655;
+    --shadow:0 14px 38px rgba(0,0,0,.2);color-scheme:dark
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#111a16;--panel:#19251f;--ink:#edf4ef;--mute:#a5b3aa;--line:#2b3a31;
+  --go:#3bb783;--go-ink:#082116;--due:#ff806b;--warn:#f5c655;
+  --shadow:0 14px 38px rgba(0,0,0,.2);color-scheme:dark
+}
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-main{max-width:620px;margin:0 auto;padding:20px 16px 80px}
-h1{font-size:28px;line-height:1.1;margin:0 0 4px;font-weight:800;letter-spacing:-.02em}
-.sub{color:var(--mute);margin:0 0 18px}
-.mic-wrap{display:flex;flex-direction:column;align-items:center;gap:10px;margin:8px 0 18px}
-#mic{width:112px;height:112px;border-radius:50%;border:0;background:var(--go);color:var(--go-ink);font:800 15px inherit;cursor:pointer;display:grid;place-items:center;box-shadow:0 0 0 8px color-mix(in srgb,var(--go) 18%,transparent)}
-#mic svg{width:40px;height:40px}
+body{
+  margin:0;min-height:100vh;
+  background:radial-gradient(ellipse at 50% -18%,rgba(28,139,92,.10),transparent 54%),var(--bg);
+  color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased
+}
+main{max-width:900px;margin:0 auto;padding:30px 24px 88px}
+.tools{
+  display:flex;justify-content:space-between;align-items:center;gap:14px;
+  margin-bottom:18px;padding:5px 0 17px;border-bottom:1px solid var(--line)
+}
+h1{font-size:27px;line-height:1.15;margin:0;font-weight:800;letter-spacing:-.04em}
+h1:before{
+  content:"";display:inline-block;width:11px;height:11px;margin:0 11px 2px 1px;
+  border-radius:4px;background:var(--go);box-shadow:0 0 0 5px color-mix(in srgb,var(--go) 12%,transparent)
+}
+.sub{color:var(--mute);margin:0 auto 22px;max-width:690px;text-align:center}
+.mic-wrap{
+  display:flex;flex-direction:column;align-items:center;gap:14px;
+  margin:0 auto 28px;padding:30px 24px 24px;max-width:690px;
+  background:var(--panel);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow)
+}
+#mic{
+  width:98px;height:98px;border-radius:50%;border:0;background:var(--go);color:var(--go-ink);
+  font:inherit;font-size:15px;font-weight:800;line-height:1;cursor:pointer;display:grid;place-items:center;gap:1px;
+  box-shadow:0 0 0 8px color-mix(in srgb,var(--go) 11%,transparent),0 8px 20px color-mix(in srgb,var(--go) 22%,transparent);
+  transition:transform .18s ease,box-shadow .18s ease,background .18s ease
+}
+#mic:hover{transform:translateY(-2px);box-shadow:0 0 0 10px color-mix(in srgb,var(--go) 12%,transparent),0 12px 24px color-mix(in srgb,var(--go) 26%,transparent)}
+#mic svg{width:33px;height:33px}
 #mic.on{background:var(--due);color:#fff;animation:pulse 1.2s infinite}
-@keyframes pulse{50%{box-shadow:0 0 0 18px color-mix(in srgb,var(--due) 10%,transparent)}}
-@media (prefers-reduced-motion:reduce){#mic.on{animation:none}}
-#hint{text-align:center;color:var(--mute);min-height:44px;max-width:460px;margin:0}
+@keyframes pulse{50%{box-shadow:0 0 0 17px color-mix(in srgb,var(--due) 10%,transparent)}}
+@media (prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}#mic.on{animation:none}}
+#hint{text-align:center;color:var(--mute);min-height:44px;max-width:500px;margin:0}
 #hint b{color:var(--ink)}
-.row{display:flex;gap:8px;flex-wrap:wrap}
+.row{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
 button,input,textarea{font:inherit;color:inherit}
-.btn{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:9px 13px;cursor:pointer;font-weight:600;text-decoration:none;display:inline-block}
-.btn.go{background:var(--go);color:var(--go-ink);border-color:var(--go)}
-.btn.sm{padding:6px 10px;font-size:14px}
-.btn:focus-visible,#mic:focus-visible,input:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+button{ -webkit-tap-highlight-color:transparent}
+.btn{
+  border:1px solid var(--line);background:var(--panel);border-radius:11px;padding:10px 15px;
+  cursor:pointer;font-weight:600;text-decoration:none;display:inline-block;
+  transition:transform .16s ease,border-color .16s ease,background .16s ease,box-shadow .16s ease
+}
+.btn:hover{border-color:color-mix(in srgb,var(--go) 45%,var(--line));transform:translateY(-1px)}
+.btn.go{background:var(--go);color:var(--go-ink);border-color:var(--go);box-shadow:0 4px 10px color-mix(in srgb,var(--go) 18%,transparent)}
+.btn.go:hover{filter:brightness(1.05);box-shadow:0 6px 16px color-mix(in srgb,var(--go) 24%,transparent)}
+.btn.sm{padding:8px 12px;font-size:13px}
+.btn:focus-visible,#mic:focus-visible,input:focus-visible{outline:3px solid var(--warn);outline-offset:3px}
+.btn:disabled{opacity:.55;cursor:not-allowed;transform:none}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px;margin-bottom:14px;box-shadow:var(--shadow)}
+#auth{max-width:520px;margin:30px auto 0;padding:27px}
+#auth>b{font-size:20px;letter-spacing:-.025em}
+#auth-message{margin:7px 0 18px}
+#auth .row{margin-top:5px}
 .draft{border-color:var(--go);border-width:2px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0}
 .grid .full{grid-column:1/-1}
-label{display:block;font-size:13px;color:var(--mute);margin-bottom:3px}
-input{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
-h2{font-size:16px;margin:22px 0 8px;font-weight:800}
-.item{display:flex;gap:10px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap}
-.item.due{border-left:6px solid var(--due)}
-.nm{font-weight:800;font-size:18px}
+label{display:block;font-size:13px;font-weight:600;color:var(--mute);margin-bottom:6px}
+input{width:100%;padding:12px 13px;border:1px solid var(--line);border-radius:10px;background:var(--bg);transition:border-color .15s,box-shadow .15s}
+input:focus{border-color:var(--go);box-shadow:0 0 0 3px color-mix(in srgb,var(--go) 13%,transparent);outline:0}
+h2{font-size:16px;margin:26px 0 11px;font-weight:800;letter-spacing:-.015em}
+.item{display:flex;gap:14px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.item>div:first-child{min-width:220px}
+.item.due{border-left:4px solid var(--due);padding-left:17px}
+.nm{font-weight:800;font-size:18px;letter-spacing:-.02em}
 .meta{color:var(--mute);font-size:14px}
-.when{font-weight:600}
+.when{font-weight:600;margin-top:3px}
 .late{color:var(--due)}
-.empty{color:var(--mute);padding:6px 2px}
-#alarm{position:fixed;inset:0;background:color-mix(in srgb,var(--bg) 92%,#000);z-index:20;display:none;align-items:center;justify-content:center;padding:20px}
+.empty{color:var(--mute);padding:28px 20px;text-align:center;background:var(--panel);border:1px dashed var(--line);border-radius:var(--radius)}
+#alarm{position:fixed;inset:0;background:color-mix(in srgb,var(--bg) 78%,#08130d);backdrop-filter:blur(8px);z-index:20;display:none;align-items:center;justify-content:center;padding:20px}
 #alarm.show{display:flex}
-#alarm .box{background:var(--panel);border:3px solid var(--due);border-radius:18px;padding:22px;max-width:440px;width:100%}
-#alarm .big{font-size:32px;font-weight:800;line-height:1.1;margin:6px 0}
-#alarm .ph{font-size:22px;font-weight:600;margin-bottom:6px}
-.callnow{display:block;text-align:center;font-size:22px;padding:16px;margin:14px 0 8px}
-.tools{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+#alarm .box{background:var(--panel);border:1px solid color-mix(in srgb,var(--due) 38%,var(--line));border-top:5px solid var(--due);border-radius:22px;padding:28px;max-width:460px;width:100%;box-shadow:0 24px 80px rgba(0,0,0,.24)}
+#alarm .big{font-size:32px;font-weight:800;line-height:1.1;margin:8px 0;letter-spacing:-.035em}
+#alarm .ph{font-size:21px;font-weight:600;margin-bottom:6px}
+.callnow{display:block;text-align:center;font-size:20px;padding:15px;margin:18px 0 11px}
+#alarm .row{margin-top:12px}
 .ok{color:var(--go)}
+@media(min-width:601px) and (max-width:900px){
+  main{max-width:760px;padding:26px 24px 72px}
+  .mic-wrap{max-width:620px}
+  #auth{max-width:560px}
+  .item{align-items:flex-start}
+  .item .row{justify-content:flex-end}
+  #alarm .box{max-width:520px}
+}
+@media(max-width:600px){
+  main{padding:18px 15px 64px}
+  .tools{align-items:center;flex-wrap:wrap;padding-bottom:13px}
+  h1{font-size:clamp(20px,6vw,23px)}
+  h1:before{width:9px;height:9px;margin-right:8px}
+  #enable{max-width:155px;line-height:1.3}
+  .mic-wrap{padding:25px 17px 20px;border-radius:19px}
+  #mic{width:88px;height:88px}
+  .card{padding:16px;border-radius:15px}
+  #auth{padding:21px;margin-top:22px}
+  .grid{grid-template-columns:1fr;gap:11px}
+  .grid .full{grid-column:auto}
+  .item{align-items:flex-start}
+  .item .row{width:100%}
+  .item .row .btn{flex:1;text-align:center}
+  #alarm{padding:14px}
+  #alarm .box{padding:21px}
+  #alarm .row .btn{flex:1;text-align:center}
+}
+@media(max-width:380px){
+  main{padding-right:12px;padding-left:12px}
+  .tools{gap:9px}
+  #enable{max-width:135px;font-size:12px}
+  .mic-wrap{padding-right:13px;padding-left:13px}
+  .btn{padding:9px 11px}
+  .item>div:first-child{min-width:0}
+}
 </style>
 </head>
 <body>
 <main>
-  <div class="tools"><h1>Callback Desk</h1><button class="btn sm" id="enable">Turn on alerts</button></div>
+  <div class="tools"><h1>Callback Desk</h1><button class="btn sm" id="enable">Enable background alerts</button></div>
+  <div id="account" class="tools" hidden><span id="account-name" class="meta"></span><div class="row"><button class="btn sm" id="signout">Sign out</button></div></div>
+  <section id="auth" class="card">
+    <b id="auth-title">Sign in to your reminders</b>
+    <p class="meta" id="auth-message">Use your account to access your reminders on any computer.</p>
+    <div class="grid">
+      <div id="agent-name-field" class="full" hidden><label for="agent-name">Agent name</label><input id="agent-name" autocomplete="name"></div>
+      <div class="full"><label for="auth-email">Email</label><input id="auth-email" type="email" autocomplete="username" required></div>
+      <div class="full"><label for="auth-password">Password</label><input id="auth-password" type="password" autocomplete="current-password" required></div>
+    </div>
+    <div class="row"><button class="btn go" id="auth-submit">Sign in</button><button class="btn" id="auth-toggle">Create account</button></div>
+  </section>
+  <section id="workspace" hidden>
   <p class="sub">Tap the mic, say the customer’s number and when they promised to pay. You’ll get an alarm with a Call button at that time.</p>
 
   <div class="mic-wrap">
@@ -69,15 +168,26 @@ h2{font-size:16px;margin:22px 0 8px;font-weight:800}
 
   <div id="draft"></div>
   <div id="list"></div>
+  </section>
 </main>
 
 <div id="alarm" role="alertdialog" aria-live="assertive"><div class="box" id="alarmbox"></div></div>
 
-<script>
-const K="callback-desk.v1";
-let items=[];try{items=JSON.parse(localStorage.getItem(K)||"[]")}catch(e){}
-const store=()=>{try{localStorage.setItem(K,JSON.stringify(items))}catch(e){}};
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js"></script>
+<script type="module">
+import config from "./config.js";
 const $=id=>document.getElementById(id);
+let auth=null,db=null,messaging=null,activeFcmToken=null;
+if(window.firebase&&config.apiKey&&config.projectId){
+  const app=window.firebase.initializeApp(config);
+  auth=app.auth();
+  db=app.firestore();
+  messaging=app.messaging();
+}
+let items=[],currentUser=null,authVersion=0;
 const W={zero:0,oh:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,half:1,a:1,an:1};
 const DW="zero|oh|one|two|three|four|five|six|seven|eight|nine";
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -154,8 +264,13 @@ function saveDraft(){
   const phone=$("dp").value.trim(),at=new Date($("dt").value).getTime();
   if(phone.replace(/\D/g,"").length<9){$("dp").focus();$("dp").style.borderColor="var(--due)";return}
   if(!at){$("dt").focus();return}
-  items.push({id:Date.now()+"",name:$("dn").value.trim(),phone,amount:$("da").value.replace(/\D/g,""),note:$("dno").value.trim(),at,status:"pending",alerted:at<=Date.now()});
-  store();$("draft").innerHTML="";draft=null;hint("Saved. I’ll alert you at <b>"+fmt(at)+"</b>. Keep this page open.");render();
+  const ownerId=currentUser?.uid;
+  const item={id:crypto.randomUUID(),name:$("dn").value.trim(),phone,amount:$("da").value.replace(/\D/g,""),note:$("dno").value.trim(),at,status:"pending",alerted:at<=Date.now()};
+  persistReminder(item,true).then(()=>{
+    if(currentUser?.uid!==ownerId)return;
+    items.push(item);$("draft").innerHTML="";draft=null;hint("Saved. Background alert set for <b>"+fmt(at)+"</b> on devices with alerts enabled.");render()
+  })
+    .catch(e=>hint("Couldn’t save this reminder: "+esc(e.message)));
 }
 
 /* ---------- list ---------- */
@@ -167,8 +282,8 @@ function card(i,late){
    <div class="when ${late?"late":""}">${i.status=="paid"?"Paid":fmt(i.at)}${late?" (overdue)":""}</div>
    ${i.note?`<div class="meta">${esc(i.note.slice(0,110))}</div>`:""}</div>
    <div class="row">${i.status=="paid"?`<button class="btn sm" data-a="del">Remove</button>`:
-   `<a class="btn go sm" href="tel:${link}">Call</a><a class="btn sm" target="_blank" rel="noopener" href="${waLink(i)}">WhatsApp</a>
-   <button class="btn sm" data-a="paid">Paid</button><button class="btn sm" data-a="snooze">+1 hr</button><button class="btn sm" data-a="del">Delete</button>`}</div></div>`;
+   `<a class="btn go sm" href="tel:${link}">Call</a><button class="btn sm" data-a="copy">Copy number</button>
+   <button class="btn sm" data-a="del">Delete</button>`}</div></div>`;
 }
 function render(){
   const now=Date.now(),p=items.filter(i=>i.status=="pending").sort((a,b)=>a.at-b.at);
@@ -178,44 +293,159 @@ function render(){
     sec("Call now",late,i=>card(i,true))+sec("Coming up",soon,i=>card(i,false))+sec("Paid",paid,i=>card(i,false));
 }
 $("list").onclick=e=>{const b=e.target.closest("[data-a]");if(!b)return;const id=b.closest("[data-id]").dataset.id,it=items.find(x=>x.id==id);
-  act(it,b.dataset.a)};
-function act(it,a){
-  if(a=="paid")it.status="paid";
-  if(a=="snooze"){it.at=Date.now()+3600e3;it.alerted=false}
-  if(a=="snooze15"){it.at=Date.now()+900e3;it.alerted=false}
-  if(a=="del")items=items.filter(x=>x!==it);
-  store();render();
+  if(it)void act(it,b.dataset.a)};
+async function copyNumber(phone){
+  try{await navigator.clipboard.writeText(phone);hint("Copied <b>"+esc(phone)+"</b> to clipboard.");}
+  catch(e){hint("Couldn’t copy the number. Check clipboard permissions and try again.");}
+}
+async function act(it,a){
+  if(a=="copy"){copyNumber(it.phone);return}
+  const ownerId=currentUser?.uid;
+  try{
+    if(a=="del"){
+      await userReminders().doc(it.id).delete();
+    }else{
+      const updated={...it};
+      if(a=="paid")updated.status="paid";
+      if(a=="snooze15"){updated.at=Date.now()+900e3;updated.alerted=false;updated.pushSent=false}
+      await persistReminder(updated,a=="snooze15");
+      if(currentUser?.uid!==ownerId)return;
+      items=items.map(x=>x===it?updated:x);
+    }
+    if(currentUser?.uid!==ownerId)return;
+    if(a=="del")items=items.filter(x=>x!==it);
+    render();
+  }catch(e){hint("Couldn’t update this reminder: "+esc(e.message))}
 }
 
 /* ---------- alarm ---------- */
 let ringing=null,beepT=null,actx=null;
-function beep(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();
-  o.frequency.value=880;g.gain.value=.25;o.connect(g);g.connect(actx.destination);o.start();o.stop(actx.currentTime+.25);
-  setTimeout(()=>{try{const o2=actx.createOscillator();o2.frequency.value=1175;o2.connect(g);o2.start();o2.stop(actx.currentTime+.25)}catch(e){}},300)}catch(e){}}
+function reminderRow(item){
+  return {name:item.name,phone:item.phone,amount:item.amount,note:item.note,
+    at:item.at,status:item.status,alerted:item.alerted};
+}
+function userReminders(){
+  if(!db||!currentUser)throw new Error("Please sign in before accessing reminders.");
+  return db.collection("users").doc(currentUser.uid).collection("reminders");
+}
+async function persistReminder(item,resetPushSent=false){
+  if(!db||!currentUser)throw new Error("Please sign in before saving reminders.");
+  const row=reminderRow(item);
+  if(resetPushSent){row.pushSent=false;row.pushDeferred=false}
+  await userReminders().doc(item.id).set(row,{merge:true});
+}
+function reminderFromRow(doc){
+  const row=doc.data();
+  return {id:doc.id,name:row.name,phone:row.phone,amount:row.amount||"",note:row.note||"",
+    at:row.at,status:row.status,alerted:row.alerted,pushSent:row.pushSent===true,
+    pushDeferred:row.pushDeferred===true};
+}
+async function loadReminders(user=currentUser){
+  if(!db||!user)return;
+  const snapshot=await db.collection("users").doc(user.uid).collection("reminders").orderBy("at").get();
+  if(currentUser?.uid===user.uid){
+    items=snapshot.docs.map(reminderFromRow);
+    const uninitialized=snapshot.docs.map(doc=>{
+      const row=doc.data(),patch={};
+      if(typeof row.pushSent!=="boolean")patch.pushSent=false;
+      if(typeof row.pushDeferred!=="boolean")patch.pushDeferred=false;
+      return Object.keys(patch).length?doc.ref.set(patch,{merge:true}):null;
+    }).filter(Boolean);
+    await Promise.all(uninitialized);
+  }
+}
+function firestoreErrorMessage(error){
+  if(error?.code==="permission-denied"||/missing or insufficient permissions/i.test(error?.message||"")){
+    return "Firestore denied access. Confirm the rules allow your account to access users/{your-uid}/reminders and users/{your-uid}/pushTokens.";
+  }
+  return error?.message||"Unknown Firestore error";
+}
+async function syncReminders(){
+  try{await loadReminders()}catch(e){hint("Couldn’t sync reminders: "+esc(firestoreErrorMessage(e)))}
+}
+async function registerPushToken({askPermission=false}={}){
+  if(!currentUser)throw new Error("Sign in before enabling background alerts.");
+  if(!messaging||!navigator.serviceWorker)throw new Error("This browser does not support background notifications.");
+  if(!config.vapidKey)throw new Error("Add the Web Push certificate key to config.js before enabling background alerts.");
+  if(!("Notification"in window))throw new Error("This browser does not support notifications.");
+  let permission=Notification.permission;
+  if(askPermission&&permission!=="granted")permission=await Notification.requestPermission();
+  if(permission!=="granted")throw new Error(permission==="denied"
+    ?"Notifications are blocked. Allow them in this site’s browser settings."
+    :"Allow notifications to enable background alerts.");
+  if(typeof firebase.messaging.isSupported==="function"&&!await firebase.messaging.isSupported()){
+    throw new Error("Background notifications are not supported in this browser.");
+  }
+  const ownerId=currentUser.uid;
+  const registration=await navigator.serviceWorker.register(new URL("./firebase-messaging-sw.js",location.href));
+  const token=await messaging.getToken({vapidKey:config.vapidKey,serviceWorkerRegistration:registration});
+  if(!token)throw new Error("Firebase did not provide a notification token. Check the Web Push certificate key.");
+  if(currentUser?.uid!==ownerId)throw new Error("Your account changed. Sign in again and retry.");
+  await db.collection("users").doc(ownerId).collection("pushTokens").doc(token)
+    .set({token,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+  activeFcmToken=token;
+  const deferred=items.filter(item=>item.status==="pending"&&item.at<=Date.now()&&item.pushDeferred);
+  await Promise.all(deferred.map(item=>userReminders().doc(item.id)
+    .set({pushSent:false,pushDeferred:false},{merge:true})));
+  items=items.map(item=>deferred.includes(item)?{...item,pushSent:false,pushDeferred:false}:item);
+}
+async function removePushToken(user=currentUser){
+  if(!user||!activeFcmToken)return;
+  const token=activeFcmToken;
+  activeFcmToken=null;
+  try{
+    await db.collection("users").doc(user.uid).collection("pushTokens").doc(token).delete();
+    await messaging.deleteToken();
+  }catch(e){hint("Couldn’t disable this device’s background alerts: "+esc(e.message))}
+}
+async function beep(){
+  try{
+    const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+    if(!AudioContextClass)return false;
+    actx=actx||new AudioContextClass();
+    if(actx.state=="suspended")await actx.resume();
+    const now=actx.currentTime;
+    [523.25,659.25,783.99].forEach((frequency,index)=>{
+      const start=now+index*.14,o=actx.createOscillator(),g=actx.createGain();
+      o.type="sine";o.frequency.value=frequency;
+      g.gain.setValueAtTime(.0001,start);
+      g.gain.exponentialRampToValueAtTime(.12,start+.025);
+      g.gain.exponentialRampToValueAtTime(.0001,start+.32);
+      o.connect(g);g.connect(actx.destination);o.start(start);o.stop(start+.33);
+    });
+    return true;
+  }catch(e){return false}
+}
 function ring(it){
-  ringing=it;it.alerted=true;store();
+  ringing=it;
+  const updated={...it,alerted:true};
+  items=items.map(x=>x===it?updated:x);
+  void persistReminder(updated).catch(e=>hint("Couldn’t sync alert status: "+esc(e.message)));
+  it=updated;
   $("alarmbox").innerHTML=`<div class="meta">Time to call</div><div class="big">${esc(it.name||"Customer")}</div>
    <div class="ph">${esc(it.phone)}</div>${it.amount?`<div class="meta">Promised ${money(it.amount)}</div>`:""}
    ${it.note?`<div class="meta">${esc(it.note.slice(0,140))}</div>`:""}
    <a class="btn go callnow" id="acall" href="tel:${intl(it.phone)}">Call ${esc(it.name||"now")}</a>
-   <div class="row"><a class="btn sm" target="_blank" rel="noopener" href="${waLink(it)}">WhatsApp</a>
+   <div class="row"><button class="btn sm" id="acopy">Copy number</button><a class="btn sm" target="_blank" rel="noopener" href="${waLink(it)}">WhatsApp</a>
    <button class="btn sm" id="a15">Snooze 15 min</button><button class="btn sm" id="apaid">Paid</button><button class="btn sm" id="aclose">Dismiss</button></div>`;
   $("alarm").classList.add("show");
   const stop=()=>{clearInterval(beepT);$("alarm").classList.remove("show");ringing=null;document.title="Callback Desk";render()};
-  $("acall").onclick=stop;$("aclose").onclick=stop;$("a15").onclick=()=>{act(it,"snooze15");stop()};$("apaid").onclick=()=>{act(it,"paid");stop()};
+  $("acall").onclick=stop;$("aclose").onclick=stop;$("acopy").onclick=()=>copyNumber(it.phone);$("a15").onclick=()=>{act(it,"snooze15");stop()};$("apaid").onclick=()=>{act(it,"paid");stop()};
   beep();beepT=setInterval(beep,2500);try{navigator.vibrate&&navigator.vibrate([400,200,400])}catch(e){}
   document.title="CALL "+(it.name||it.phone);
   try{if("Notification"in window&&Notification.permission=="granted")new Notification("Call "+(it.name||it.phone),{body:(it.amount?money(it.amount)+" · ":"")+it.phone,requireInteraction:true})}catch(e){}
   render();
 }
 function tick(){const now=Date.now();if(!ringing){const d=items.filter(i=>i.status=="pending"&&!i.alerted&&i.at<=now).sort((a,b)=>a.at-b.at)[0];if(d)ring(d)}}
-setInterval(tick,10000);setInterval(render,60000);document.addEventListener("visibilitychange",tick);
+setInterval(tick,10000);setInterval(render,60000);setInterval(syncReminders,30000);document.addEventListener("visibilitychange",()=>{tick();if(!document.hidden)void syncReminders()});
 
 $("enable").onclick=async()=>{
-  beep();let msg=[];
-  try{if("Notification"in window){const r=await Notification.requestPermission();msg.push(r=="granted"?"notifications on":"notifications blocked")}}catch(e){}
-  try{if(navigator.wakeLock){await navigator.wakeLock.request("screen");msg.push("screen stays awake")}}catch(e){}
-  hint("Alerts ready: sound on"+(msg.length?", "+msg.join(", "):"")+". Keep this page open.");
+  try{
+    await registerPushToken({askPermission:true});
+    const soundReady=await beep();
+    try{if(navigator.wakeLock)await navigator.wakeLock.request("screen")}catch(e){}
+    hint("Background alerts are enabled on this device. "+(soundReady?"In-page chime is ready.":"In-page sound is unavailable."));
+  }catch(e){hint("Couldn’t enable background alerts: "+esc(e.message))}
 };
 
 /* ---------- voice ---------- */
@@ -239,7 +469,94 @@ $("mic").onclick=()=>{
 };
 $("typeit").onclick=()=>showDraft({name:"",phone:"",amount:"",at:null,note:""});
 
-render();tick();
+function authMessage(message,isError=false){
+  $("auth-message").textContent=message;
+  $("auth-message").classList.toggle("late",isError);
+}
+function authErrorMessage(error){
+  if(error?.code==="auth/email-already-in-use"){
+    return "This email is already in use. Try another email.";
+  }
+  if(["auth/invalid-credential","auth/user-not-found","auth/wrong-password"].includes(error?.code)){
+    return "Account does not exist, or the email or password is incorrect.";
+  }
+  return error?.message||"Couldn’t sign in. Please try again.";
+}
+async function handleAuthChange(session){
+  const version=++authVersion;
+  const previousUser=currentUser;
+  if(previousUser&&previousUser.uid!==session?.user?.uid)await removePushToken(previousUser);
+  currentUser=session?.user||null;
+  items=[];ringing=null;
+  clearInterval(beepT);beepT=null;
+  $("alarm").classList.remove("show");
+  document.title="Callback Desk";
+  $("account").hidden=!currentUser;
+  $("auth").hidden=!!currentUser;
+  $("workspace").hidden=!currentUser;
+  $("enable").disabled=!currentUser;
+  if(!currentUser){
+    if(!db)authMessage("Set the Firebase web app configuration in config.js to enable accounts.",true);
+    render();
+    return;
+  }
+  $("account-name").textContent=currentUser.displayName||"Agent";
+  try{
+    await loadReminders(currentUser);
+    if(version!==authVersion)return;
+    render();tick();
+    if("Notification"in window&&Notification.permission==="granted"&&config.vapidKey){
+      void registerPushToken().catch(e=>console.warn("Couldn’t refresh background notification token:",e));
+    }
+  }catch(e){
+    if(version===authVersion)hint("Couldn’t load your reminders: "+esc(firestoreErrorMessage(e)));
+  }
+}
+let creatingAccount=false;
+function setAccountMode(create){
+  creatingAccount=create;
+  $("agent-name-field").hidden=!create;
+  $("auth-title").textContent=create?"Create your account":"Sign in to your reminders";
+  $("auth-submit").textContent=create?"Create account":"Sign in";
+  $("auth-toggle").textContent=create?"Back to sign in":"Create account";
+  $("auth-password").autocomplete=create?"new-password":"current-password";
+  authMessage(create?"Enter your agent name, email and password to create an account.":"Use your account to access your reminders on any computer.");
+}
+async function authenticate(){
+  if(!auth){authMessage("Set your Firebase web app configuration in config.js first.",true);return}
+  const agentName=$("agent-name").value.trim();
+  const email=$("auth-email").value.trim(),password=$("auth-password").value;
+  if(creatingAccount&&!agentName){authMessage("Enter your agent name.",true);$("agent-name").focus();return}
+  if(!email||!password){authMessage("Enter your email and password.",true);return}
+  try{
+    if(creatingAccount){
+      const result=await auth.createUserWithEmailAndPassword(email,password);
+      try{
+        await result.user.updateProfile({displayName:agentName});
+        $("account-name").textContent=agentName;
+        authMessage("Account created and signed in.");
+      }catch(e){authMessage("Account created, but the agent name couldn’t be saved: "+e.message,true)}
+    }else{
+      await auth.signInWithEmailAndPassword(email,password);
+      authMessage("Signed in successfully.");
+    }
+  }catch(e){authMessage(authErrorMessage(e),true)}
+}
+$("auth-submit").onclick=()=>void authenticate();
+$("auth-toggle").onclick=()=>setAccountMode(!creatingAccount);
+$("signout").onclick=async()=>{
+  try{
+    await removePushToken();
+    await auth.signOut();
+  }catch(e){hint("Couldn’t sign out: "+esc(e.message))}
+};
+if(db){
+  auth.onAuthStateChanged(user=>{void handleAuthChange(user?{user}:null)});
+}else{
+  $("auth").hidden=false;
+  if(!window.firebase)authMessage("Couldn’t load the Firebase client. Check your internet connection and reload.",true);
+  handleAuthChange(null);
+}
 </script>
 </body>
 </html>

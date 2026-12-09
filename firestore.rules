@@ -1,0 +1,37 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{userId}/reminders/{reminderId} {
+      allow read, delete: if request.auth != null
+        && request.auth.uid == userId;
+
+      allow create, update: if request.auth != null
+        && request.auth.uid == userId
+        && request.resource.data.keys().hasOnly([
+          'name', 'phone', 'amount', 'note', 'at', 'status', 'alerted',
+          'pushSent', 'pushDeferred', 'pushClaimedAt'
+        ])
+        && request.resource.data.name is string
+        && request.resource.data.phone is string
+        && request.resource.data.amount is string
+        && request.resource.data.note is string
+        && request.resource.data.at is int
+        && request.resource.data.status in ['pending', 'paid']
+        && request.resource.data.alerted is bool
+        && (!('pushSent' in request.resource.data) || request.resource.data.pushSent is bool)
+        && (!('pushDeferred' in request.resource.data) || request.resource.data.pushDeferred is bool)
+        && (!('pushClaimedAt' in request.resource.data) || request.resource.data.pushClaimedAt is timestamp);
+    }
+
+    match /users/{userId}/pushTokens/{tokenId} {
+      allow read, delete: if request.auth != null
+        && request.auth.uid == userId;
+
+      allow create, update: if request.auth != null
+        && request.auth.uid == userId
+        && request.resource.data.keys().hasOnly(['token', 'updatedAt'])
+        && request.resource.data.token == tokenId
+        && request.resource.data.updatedAt is timestamp;
+    }
+  }
+}
